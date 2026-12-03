@@ -14,27 +14,79 @@ permissions:
 
 jobs:
   build:
-    name: Validar y construir servicios
+    name: Construir y probar TaskFlow
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      IMAGE_TAG: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_PROJECT_NAME: taskflow-gha-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
 
     steps:
       - name: Descargar codigo del repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Crear archivo de variables
+      - name: Crear variables de entorno
         run: cp .env.example .env
 
-      - name: Validar configuracion de Docker Compose
+      - name: Validar configuracion Docker Compose
         run: docker compose config --quiet
 
-      - name: Descargar imagenes de MySQL y Nginx
-        run: docker compose pull db nginx
+      - name: Construir imagenes PHP y Nginx
+        run: docker compose build --pull php nginx
 
-      - name: Construir imagen de PHP
-        run: docker compose build --pull php
+      - name: Validar sintaxis de archivos PHP
+        run: |
+          docker run --rm "taskflow-php:${IMAGE_TAG}" \
+            sh -c 'find . -type f -name "*.php" -print0 | xargs -0 -r -n1 php -l'
 
-      - name: Finalizar
-        run: echo "Pipeline CI ejecutado correctamente"
+      - name: Levantar servicios Docker
+        run: docker compose up -d --wait --wait-timeout 120
+
+      - name: Probar comunicacion Nginx y PHP
+        run: |
+          ok=0
+          for i in {1..10}; do
+            if docker compose exec -T nginx wget -qO- http://127.0.0.1/ | grep -q "TaskFlow"; then
+              ok=1
+              break
+            fi
+            echo "Intento $i sin respuesta. Reintentando..."
+            sleep 3
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "ERROR: Nginx no obtuvo la pagina de TaskFlow"
+            exit 1
+          fi
+          echo "Nginx y PHP se comunican correctamente"
+
+      - name: Probar conexion PHP y MySQL
+        run: |
+          docker compose exec -T php php -r '
+          $pdo = new PDO(
+            "mysql:host=db;dbname=" . getenv("DB_DATABASE"),
+            getenv("DB_USERNAME"),
+            getenv("DB_PASSWORD")
+          );
+          echo "Conexion a MySQL OK: " .
+            $pdo->query("SELECT VERSION()")->fetchColumn() . "\n";
+          '
+
+      - name: Probar API de TaskFlow
+        run: |
+          response=$(docker compose exec -T nginx wget -qO- "http://127.0.0.1/api.php?action=list")
+          echo "Respuesta de la API: $response"
+          if [ "$response" != "[]" ]; then
+            echo "ERROR: La respuesta de la API no es la esperada"
+            exit 1
+          fi
+
+      - name: Confirmar pruebas exitosas
+        run: echo "Todas las pruebas de TaskFlow pasaron correctamente"
+
+      - name: Limpiar contenedores y recursos
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans || true
+          rm -f .env
