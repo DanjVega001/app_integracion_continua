@@ -1,0 +1,248 @@
+Started by an SCM change
+Checking out git https://github.com/DanjVega001/app_integracion_continua.git into /var/jenkins_home/workspace/taskflow-pipeline@script/431158b230be86b462c06cee76d91b32e4f21ca114cee9d5e415c006c475cca8 to read Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/taskflow-pipeline@script/431158b230be86b462c06cee76d91b32e4f21ca114cee9d5e415c006c475cca8/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/DanjVega001/app_integracion_continua.git # timeout=10
+Fetching upstream changes from https://github.com/DanjVega001/app_integracion_continua.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/DanjVega001/app_integracion_continua.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision b7a12b5d6c6e84abdd58ec675ca62e36bfd8e439 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f b7a12b5d6c6e84abdd58ec675ca62e36bfd8e439 # timeout=10
+Commit message: "fix: la plantilla jenkins/.env.example fue saneada reemplazando los valores por defecto por marcadores genéricos."
+ > git rev-list --no-walk 87449691b036140d5ff0bb52ab0ce29f9feb8917 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/taskflow-pipeline
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 20 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/taskflow-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/DanjVega001/app_integracion_continua.git # timeout=10
+Fetching upstream changes from https://github.com/DanjVega001/app_integracion_continua.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/DanjVega001/app_integracion_continua.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision b7a12b5d6c6e84abdd58ec675ca62e36bfd8e439 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f b7a12b5d6c6e84abdd58ec675ca62e36bfd8e439 # timeout=10
+Commit message: "fix: la plantilla jenkins/.env.example fue saneada reemplazando los valores por defecto por marcadores genéricos."
+[Pipeline] sh
++ git log -1 --pretty=format:Commit %h | %an | %s%n
+Commit b7a12b5 | Daniel Vega | fix: la plantilla jenkins/.env.example fue saneada reemplazando los valores por defecto por marcadores genéricos.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build)
+[Pipeline] sh
++ cp .env.example .env
++ docker version --format Docker {{.Server.Version}}
+Docker 29.9.2
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml config --quiet
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml build --pull php nginx
+ Image taskflow-nginx:14 Building
+ Image taskflow-php:14 Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB done
+#1 DONE 0.0s
+
+#2 [php internal] load build definition from Dockerfile
+#2 transferring dockerfile: 351B done
+#2 DONE 0.0s
+
+#3 [nginx internal] load build definition from Dockerfile.nginx
+#3 transferring dockerfile: 452B done
+#3 DONE 0.0s
+
+#4 [php internal] load metadata for docker.io/library/php:8.2.27-fpm
+#4 ...
+
+#5 [nginx internal] load metadata for docker.io/library/nginx:1.27-alpine
+#5 DONE 0.8s
+
+#6 [php internal] load .dockerignore
+#6 transferring context: 77B done
+#6 DONE 0.0s
+
+#7 [nginx internal] load build context
+#7 transferring context: 591B done
+#7 DONE 0.0s
+
+#8 [nginx 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#8 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#8 DONE 0.0s
+
+#4 [php internal] load metadata for docker.io/library/php:8.2.27-fpm
+#4 DONE 0.8s
+
+#9 [nginx 2/3] COPY app/nginx/nginx.conf /etc/nginx/conf.d/default.conf
+#9 CACHED
+
+#10 [nginx 3/3] COPY app/ /var/www/public/
+#10 CACHED
+
+#11 [php internal] load build context
+#11 transferring context: 591B done
+#11 DONE 0.0s
+
+#12 [php 1/4] FROM docker.io/library/php:8.2.27-fpm@sha256:606bb8f8c95bb7e4bdae9f4305260588ce676240a6b698b5aede8fa4edc3cf48
+#12 resolve docker.io/library/php:8.2.27-fpm@sha256:606bb8f8c95bb7e4bdae9f4305260588ce676240a6b698b5aede8fa4edc3cf48 0.0s done
+#12 DONE 0.0s
+
+#13 [php 3/4] WORKDIR /var/www/public
+#13 CACHED
+
+#14 [php 2/4] RUN docker-php-ext-install pdo pdo_mysql
+#14 CACHED
+
+#15 [php 4/4] COPY --chown=www-data:www-data ./app .
+#15 CACHED
+
+#16 [nginx] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:24ddd78faed22a5499c0a4a12c150c64895e311598254bc71f08afba77969acc done
+#16 exporting config sha256:56257106683246b6899684ac84be4264fa8291f7317a5c525724b86cca085232 done
+#16 exporting attestation manifest sha256:bf598a6da57256b390cbd6d1bb7b92f7ec382b86ed534b19a69c22d4f2d854e8 done
+#16 exporting manifest list sha256:80ab60e6d67f0206c9aab4ae24b89783ee97edf4c28d67d69d18493b9eddd207 done
+#16 naming to docker.io/library/taskflow-nginx:14 done
+#16 unpacking to docker.io/library/taskflow-nginx:14 done
+#16 DONE 0.1s
+
+#17 [php] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:2f722e0717ec2eb012e3903e7a019ae59972fe3adf57f769976399a8b2c2b21d done
+#17 exporting config sha256:fcae1dbd2d20fe93eb89daab52a9d865c6b180c3745c77a64824b7f051748246 done
+#17 exporting attestation manifest sha256:5c418c28a41de3bb851c890e37b473869670c7d5049dd5ea8b6f28967cbe6e84 done
+#17 exporting manifest list sha256:fbd7c4c56352eb1afbb9323d5e4149fd9ef436ff9036fa6de212b100ab801d68 done
+#17 naming to docker.io/library/taskflow-php:14
+#17 naming to docker.io/library/taskflow-php:14 done
+#17 unpacking to docker.io/library/taskflow-php:14 done
+#17 DONE 0.1s
+
+#18 [nginx] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [php] resolving provenance for metadata file
+#19 DONE 0.0s
+ Image taskflow-nginx:14 Built
+ Image taskflow-php:14 Built
++ docker image ls --filter reference=taskflow-*:14
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+taskflow-nginx:14   80ab60e6d67f       73.7MB           21MB
+taskflow-php:14     fbd7c4c56352        694MB          173MB
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] sh
++ echo == 1. Sintaxis de todos los archivos PHP dentro de la imagen ==
+== 1. Sintaxis de todos los archivos PHP dentro de la imagen ==
++ docker run --rm taskflow-php:14 sh -c find . -name "*.php" -print0 | xargs -0 -n1 php -l
+No syntax errors detected in ./index.php
+No syntax errors detected in ./api.php
++ echo == 2. Levantar el compose y esperar a que la BD esté healthy ==
+== 2. Levantar el compose y esperar a que la BD esté healthy ==
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --wait --wait-timeout 120
+ Network taskflow-ci-14_taskflow-net Creating
+ Network taskflow-ci-14_taskflow-net Created
+ Container taskflow-ci-14-db-1 Creating
+ Container taskflow-ci-14-db-1 Created
+ Container taskflow-ci-14-php-1 Creating
+ Container taskflow-ci-14-php-1 Created
+ Container taskflow-ci-14-nginx-1 Creating
+ Container taskflow-ci-14-nginx-1 Created
+ Container taskflow-ci-14-db-1 Starting
+ Container taskflow-ci-14-db-1 Started
+ Container taskflow-ci-14-db-1 Waiting
+ Container taskflow-ci-14-db-1 Healthy
+ Container taskflow-ci-14-php-1 Starting
+ Container taskflow-ci-14-php-1 Started
+ Container taskflow-ci-14-nginx-1 Starting
+ Container taskflow-ci-14-nginx-1 Started
+ Container taskflow-ci-14-db-1 Waiting
+ Container taskflow-ci-14-nginx-1 Waiting
+ Container taskflow-ci-14-php-1 Waiting
+ Container taskflow-ci-14-nginx-1 Healthy
+ Container taskflow-ci-14-db-1 Healthy
+ Container taskflow-ci-14-php-1 Healthy
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml ps
+NAME                     IMAGE               COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+taskflow-ci-14-db-1      mysql:8.2.0         "docker-entrypoint.s…"   db        7 seconds ago   Up 6 seconds (healthy)   3306/tcp, 33060/tcp
+taskflow-ci-14-nginx-1   taskflow-nginx:14   "/docker-entrypoint.…"   nginx     7 seconds ago   Up Less than a second    80/tcp
+taskflow-ci-14-php-1     taskflow-php:14     "docker-php-entrypoi…"   php       7 seconds ago   Up Less than a second    9000/tcp
++ echo == 3. nginx -> php por nombre de servicio (fastcgi_pass php:9000) ==
+== 3. nginx -> php por nombre de servicio (fastcgi_pass php:9000) ==
++ ok=0
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T nginx wget -qO- http://127.0.0.1/
++ grep -q TaskFlow
++ echo Intento 1 sin respuesta, reintentando...
+Intento 1 sin respuesta, reintentando...
++ sleep 3
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T nginx wget -qO- http://127.0.0.1/
++ grep -q TaskFlow
++ ok=1
++ break
++ [ 1 -eq 1 ]
++ echo == 4. php -> db por nombre de servicio (DB_HOST=db) ==
+== 4. php -> db por nombre de servicio (DB_HOST=db) ==
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T php php -r
+                        $pdo = new PDO("mysql:host=db;dbname=" . getenv("DB_DATABASE"),
+                                       getenv("DB_USERNAME"), getenv("DB_PASSWORD"));
+                        echo "Conexión a db OK (MySQL " . $pdo->query("SELECT VERSION()")->fetchColumn() . ")
+";
+Conexión a db OK (MySQL 8.2.0)
++ echo == 5. API de punta a punta: nginx -> php -> db ==
+== 5. API de punta a punta: nginx -> php -> db ==
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T nginx wget -qO- http://127.0.0.1/api.php?action=list
+[]+ echo
+
++ echo Todas las pruebas pasaron
+Todas las pruebas pasaron
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+Build #14 OK: imágenes taskflow-php:14 y taskflow-nginx:14 construidas y verificadas.
+[Pipeline] sh
++ docker compose -f docker-compose.yml -f docker-compose.ci.yml down -v --remove-orphans
+ Container taskflow-ci-14-nginx-1 Stopping
+ Container taskflow-ci-14-nginx-1 Stopped
+ Container taskflow-ci-14-nginx-1 Removing
+ Container taskflow-ci-14-nginx-1 Removed
+ Container taskflow-ci-14-php-1 Stopping
+ Container taskflow-ci-14-php-1 Stopped
+ Container taskflow-ci-14-php-1 Removing
+ Container taskflow-ci-14-php-1 Removed
+ Container taskflow-ci-14-db-1 Stopping
+ Container taskflow-ci-14-db-1 Stopped
+ Container taskflow-ci-14-db-1 Removing
+ Container taskflow-ci-14-db-1 Removed
+ Network taskflow-ci-14_taskflow-net Removing
+ Network taskflow-ci-14_taskflow-net Removed
+[Pipeline] sh
++ rm -f .env
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
