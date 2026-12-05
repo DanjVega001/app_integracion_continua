@@ -112,6 +112,46 @@ jobs:
           command: echo "Todas las pruebas de TaskFlow pasaron correctamente"
 
       - run:
+          name: Publicar imagenes en GitHub Container Registry
+          command: |
+            if [ "$CIRCLE_BRANCH" = "main" ]; then
+
+              : "${GHCR_USERNAME:?Falta configurar GHCR_USERNAME}"
+              : "${GHCR_TOKEN:?Falta configurar GHCR_TOKEN}"
+
+              GHCR_OWNER=$(printf '%s' "$GHCR_USERNAME" | tr '[:upper:]' '[:lower:]')
+              IMAGE_SHA="$CIRCLE_SHA1"
+
+              echo "$GHCR_TOKEN" | docker login ghcr.io \
+                -u "$GHCR_USERNAME" --password-stdin
+
+              trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+
+              docker tag "taskflow-php:${IMAGE_TAG}" \
+                "ghcr.io/${GHCR_OWNER}/taskflow-php:${IMAGE_SHA}"
+
+              docker tag "taskflow-nginx:${IMAGE_TAG}" \
+                "ghcr.io/${GHCR_OWNER}/taskflow-nginx:${IMAGE_SHA}"
+
+              docker tag "taskflow-php:${IMAGE_TAG}" \
+                "ghcr.io/${GHCR_OWNER}/taskflow-php:latest"
+
+              docker tag "taskflow-nginx:${IMAGE_TAG}" \
+                "ghcr.io/${GHCR_OWNER}/taskflow-nginx:latest"
+
+              docker push "ghcr.io/${GHCR_OWNER}/taskflow-php:${IMAGE_SHA}"
+              docker push "ghcr.io/${GHCR_OWNER}/taskflow-nginx:${IMAGE_SHA}"
+
+              docker push "ghcr.io/${GHCR_OWNER}/taskflow-php:latest"
+              docker push "ghcr.io/${GHCR_OWNER}/taskflow-nginx:latest"
+
+              echo "Imagenes TaskFlow publicadas correctamente en GHCR"
+
+            else
+              echo "Publicacion omitida: solo se publica desde main."
+            fi
+
+      - run:
           name: Mostrar registros si ocurre un error
           when: on_fail
           command: |
