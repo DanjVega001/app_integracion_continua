@@ -1,0 +1,135 @@
+
+version: 2.1
+
+jobs:
+  build-and-test:
+    machine:
+      image: ubuntu-2204:current
+
+    environment:
+      IMAGE_TAG: circleci
+      COMPOSE_PROJECT_NAME: taskflow-circleci
+
+    steps:
+      - checkout
+
+      - run:
+          name: Crear variables de entorno
+          command: cp .env.example .env
+
+      - run:
+          name: Verificar versiones de Docker
+          command: |
+            docker version
+            docker compose version
+
+      - run:
+          name: Validar configuracion Docker Compose
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml config --quiet
+
+      - run:
+          name: Construir imagenes PHP y Nginx
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml build --pull php nginx
+
+      - run:
+          name: Validar sintaxis PHP
+          command: |
+            docker run --rm "taskflow-php:${IMAGE_TAG}" \
+              sh -c 'find . -name "*.php" -print0 | xargs -0 -n1 php -l'
+
+      - run:
+          name: Levantar servicios Docker
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml up -d --wait --wait-timeout 120
+
+      - run:
+          name: Probar comunicacion Nginx y PHP
+          command: |
+            ok=0
+
+            for i in {1..10}; do
+              if docker compose \
+                -f docker-compose.yml \
+                -f docker-compose.ci.yml \
+                exec -T nginx wget -qO- http://127.0.0.1/ | grep -q "TaskFlow"; then
+                ok=1
+                break
+              fi
+
+              echo "Intento $i sin respuesta. Reintentando..."
+              sleep 3
+            done
+
+            if [ "$ok" -ne 1 ]; then
+              echo "ERROR: Nginx no obtuvo la pagina de TaskFlow"
+              exit 1
+            fi
+
+            echo "Nginx y PHP se comunican correctamente"
+
+      - run:
+          name: Probar conexion PHP y MySQL
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml \
+              exec -T php php -r '
+                $pdo = new PDO(
+                  "mysql:host=db;dbname=" . getenv("DB_DATABASE"),
+                  getenv("DB_USERNAME"),
+                  getenv("DB_PASSWORD")
+                );
+
+                echo "Conexion a db OK (MySQL " .
+                  $pdo->query("SELECT VERSION()")->fetchColumn() . ")\n";
+              '
+
+      - run:
+          name: Probar API de TaskFlow
+          command: |
+            response=$(docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml \
+              exec -T nginx wget -qO- "http://127.0.0.1/api.php?action=list")
+
+            echo "Respuesta de la API: $response"
+
+            if [ "$response" != "[]" ]; then
+              echo "ERROR: La respuesta de la API no es la esperada"
+              exit 1
+            fi
+
+      - run:
+          name: Confirmar pruebas exitosas
+          command: echo "Todas las pruebas de TaskFlow pasaron correctamente"
+
+      - run:
+          name: Mostrar registros si ocurre un error
+          when: on_fail
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml logs --no-color --tail=80 || true
+
+      - run:
+          name: Limpiar contenedores y recursos
+          when: always
+          command: |
+            docker compose \
+              -f docker-compose.yml \
+              -f docker-compose.ci.yml down -v --remove-orphans || true
+
+            rm -f .env
+
+workflows:
+  taskflow-circleci:
+    jobs:
+      - build-and-test
